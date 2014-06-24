@@ -2,6 +2,7 @@
 value-profiling
 =================
 
+.. include:: <isoamsa.txt>
 
 output format
 ---------------
@@ -131,7 +132,7 @@ get wrapped data
         
 判断value是否为常数可以使用 ``isa<Constant>(getTrapedTarget())`` 必须使用
 getTrapedTarget,因为它返回castoff之后的结果,在castoff之前可能不是指向真正的常数
-而是只想的cast语句(一定是一个变量),造成判断失误.
+而是指向的cast语句(一定是一个变量),造成判断失误.
 
 Trick: using value profiling with Pass
 -----------------------------------------
