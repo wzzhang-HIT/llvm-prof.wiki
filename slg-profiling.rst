@@ -74,11 +74,11 @@ get wraped data
 用<Instruction*,Instruction*> 的map来储存最后查询到的映射的结果. 为load->store
 的映射.
 
-在建立这个映射的时候, 首先扫描整个Module, 然后找出那些
-``llvm_profiling_trap_store/load`` 指令, 由于真正的store/load一定是紧随其后的,
-所以我们自然能够获取到. 然后对于store指令, 可以获得idx和指令本身. 对于load, 可
-以获得Counters[idx]和指令本身. Counters会想load的idx映射到store的idx. 这样如果
-两个idx匹配, 就建立从load->store的映射.
+在建立这个映射的时候, 首先扫描整个Module, 然后和类似edge profiling一样的,从新执
+行一遍for循环, 从新分配idx. 因此是使用插桩前的bitcode!!  所以我们自然能够获取到
+. 然后对于store指令, 可以获得idx和指令本身. 对于load, 可以获得Counters[idx]和指
+令本身. Counters会将load的idx映射到store的idx. 这样如果两个idx匹配, 就建立从
+load->store的映射.
 
 算法上使用一个vector<Instruction*>来作为中间缓存, 首先无论先找到的是store还是
 load, 根据上面的转换规则, 储存idx->Instruction的映射到Cache中. 然后如果下次再找
