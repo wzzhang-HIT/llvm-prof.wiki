@@ -1,0 +1,31 @@
+=====================
+pred-block-profiling
+=====================
+
+PredBlockProfiling 是在预测基本块执行频率部分中使用的一个特殊profiling. 特点在于:
+
+1. 直接写入BlockInfo格式的.
+2. 每次增加计数器的时候不是固定的增加1, 而是增加一个Value.
+
+implement
+===========
+
+PredBlockProfiling 的整体实现和EdgeProfiling类似, 最大的区别是, 它不能独立完成
+插桩, 而是需要事先通过其它Pass(PerfPred)来计算基本块的预测结果. 才能进行插桩.
+这种工作模式又和ValueProfiling比较类似.
+
+首先当在opt中指定了-insert-pred-profling之后, 会创建一个对象, 在构造函数中直接
+把对象储存为类成员(Singleton设计模式). 然后在PerfPred中运行的时候是通过类函数来
+访问这个单态对象的. 当储存好了计算的信息之后, 就会运行PredBlockProfling自身的
+runOnModule. 因此就能够正确的完成插桩了.
+
+这种模式记录的是非稳定数据, 因此要求不要执行太多的pass, 让暂存的信息失效了.
+
+relationship
+=============
+
+最早的时候, 是使用ValueProfiling来实现的. 但是这里只需要一个最后的加和结果,
+Value先记录下整个数组, 再通过一个叫Value-To-Edge的pass来求和. 实际上我们完全可
+以在运行时就完成了求和这个步骤. 因此就不需要记录一个数组了. ValueProfiling的比
+较明显的缺陷包括 1. 运行缓慢 2. 占用内存大. PredBlockProfling 的工作方式和
+EdgeProfiling类似的. 运行代价非常的小, 因此就喜闻乐见的切换到它上面来了.
