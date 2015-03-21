@@ -8,12 +8,20 @@ TimingSource负责提供机器特征的参数，包括读取处理等。llvm-pro
 
 输出机器特征
 --------------
-文件参考： ``src/inst-timing.c`` ， ``src/libtiming.c``
+文件参考： ``src/inst-timing.c`` ， ``src/libtiming.c`` ， ``lib/InstTemplate.cpp``
 
 对于LmbenchTiming的输出，直接用lmbench里面的 ``lat_ops`` 和 ``???`` 即可。
 所以下面的都是我们自己实现的 IrinstTiming 的输出。
 
-默认很简单，对于不同的LLVM IR进行测度，然后再输出时间即可。
+默认很简单，对于不同的LLVM IR进行测度，然后再输出时间即可。在 ``inst-timing.c``
+中使用了一个特殊的空声明(占位符)
+
+.. code:: c
+
+   int inst_template(const char* templ, ...);
+
+在 ``lib/InstTemplate.cpp`` 中再根据使用的具体的模板的不同，生成IR指令，并填充
+进去。因此我们在IR层面可以方便的控制生成什么样的IR指令。
 
 读取机器特征
 --------------
