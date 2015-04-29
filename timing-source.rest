@@ -6,6 +6,24 @@ TimingSource
 TimingSource负责提供机器特征的参数，包括读取处理等。llvm-prof的timing模式则负责
 结合PredBlockCounters计算出最后的时间。
 
+不同的TimingSource种类:
+
++------------+------+--------------------------------------------+
+|   名称     | 类别 |                 描述                       |
++============+======+============================================+
+| lmbench    | 计算 | 使用lmbench的数据计算基本块时间            |
++------------+------+--------------------------------------------+
+| irinst     | 计算 | 使用inst-timing计算基本块ir指令时间和      |
++------------+------+--------------------------------------------+
+| irinst-max | 计算 | 在irinst基础上使用max(float,fix)模型来计算 |
++------------+------+--------------------------------------------+
+| mpbench    | MPI  | 使用MPBench模型来计算MPI通信时间           |
++------------+------+--------------------------------------------+
+| mpbench-re | MPI  | 对应于新的MPIProfiling格式的mpbench        |
++------------+------+--------------------------------------------+
+| libfn      | Call | 统计sqrt,log,fabs函数时间                  |
++------------+------+--------------------------------------------+
+  
 输出机器特征
 --------------
 文件参考： ``src/inst-timing.c`` ， ``src/libtiming.c`` ， ``lib/InstTemplate.cpp``
@@ -30,17 +48,27 @@ TimingSource负责提供机器特征的参数，包括读取处理等。llvm-pro
 机器特征的数据储存使用一个double类型的数组来实现，并且用一个enum类来指定数组中
 的每一个元素代表着何种含义。
 
+TimingSource基类只提供数据储存，不提供使用方法。在其基础上派生出三个抽象类，提
+供不同类别的计算方式。分别是:
+
+- BBlockTiming：计算基本块时间
+- MPITiming：计算MPI通信时间
+- LibCallTiming：计算一些常见函数的时间
+
+然后在这些抽象类的基础上派生出各种不同的TimingSource，方便切换使用不同的组合方
+案。
+
 例如： ``LmbenchTiming`` 和 ``IrinstTiming`` 是具体的两个实现类，继承自
-TimingSource(提供数组数据)和_timing_source::T(提供enum定义)。前者有一个
+BBlockTiming(提供数组数据)和_timing_source::T(提供enum定义)。前者有一个
 ``params`` 成员。后者提供一个 ``get`` 方法。
 
 .. code:: c++
 
    class LmbenchTiming: 
-      public TimingSource, public _timing_source::T<LmbenchInstGroups>
+      public BBlockTiming, public _timing_source::T<LmbenchInstGroups>
 
    class IrinstTiming: 
-      public TimingSource, public _timing_source::T<IrinstGroups>
+      public BBlockTiming, public _timing_source::T<IrinstGroups>
 
 一个标准的TimingSource约定提供但不限定的方法有::
 
